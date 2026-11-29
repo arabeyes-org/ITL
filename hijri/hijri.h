@@ -6,6 +6,15 @@
  *  library itself.  Some of these structs are of interest to the user others
  *  shouldn't be.
  *
+ *  Notes of importance for correct use:
+ *  Tabular conversions are valid down to Hijri civil epoch (622-07-19 C.E)
+ *    and return 0 on success
+ *  Umm-AlQura conversions are valid between 1420-1450 A.H (1999-04-17 -
+ *    2029-05-13 C.E) and return 1 on success
+ *  The sDate.event field may be a new heap pointer after every successful
+ *    conversion. Free it (but not its elements) before overwriting.
+ *  Assume no input validation
+ *
  * (www.arabeyes.org - under LGPL license - see COPYING file)
  ************************************************************************/
 
@@ -15,9 +24,9 @@
 /* User-viewable Date structure */
 typedef struct
 {
-    int day;		/* Day */
-    int month;		/* Month */
-    int year;		/* Year */
+    int day;		/* Calendar day */
+    int month;		/* Calendar month */
+    int year;		/* Calendar year */
     int weekday;        /* Day of the week (0:Sunday, 1:Monday...) */
     int frm_numdays;    /* Number of days in specified input  month */
     int to_numdays;     /* Number of days in resulting output month */
@@ -32,7 +41,7 @@ typedef struct
     char *to_mname2;	/* Converting to   - Name of month+1 */
     char *to_dname_sh;	/* Converting to   - Name of day   in short format */
     char *to_mname_sh;	/* Converting to   - Name of month in short format */
-    char **event;	/* Important event pertaining to date at hand */
+    char **event;	/* Important events pertaining to date at hand, NULL-terminated */
 } sDate;
 
 /* Table populated structure */
@@ -45,13 +54,18 @@ typedef struct
 
 /* Prototypes */
 
+/* Tabular [Dershowitz & Reingold (1990)] */
 int h_date(sDate *cdate, int day, int month, int year);
 int g_date(sDate *cdate, int day, int month, int year);
 
-int G2H(sDate *cdate, int yg, int mg, int dg);
-int H2G(sDate *cdate, int yh, int mh, int dh);
+/* Umm-AlQura [Alhargan (2003)] */
+int G2H(sDate *cdate, int day, int month, int year);
+int H2G(sDate *cdate, int day, int month, int year);
 
+/*  Proleptic Gregorian day number */
 int g_absolute(int day, int month, int year);
+
+/* days in a month */
 int g_numdays(int month, int year);
 
 int fill_datestruct(sDate *fdate, int weekday, int frm_month_num,
